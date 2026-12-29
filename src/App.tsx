@@ -143,19 +143,19 @@ const ease = [0.2, 0.7, 0.2, 1] as const;
 // One reveal used everywhere: fade in and rise 16px.
 const reveal: Variants = {
     hidden: {opacity: 0, y: 16},
-    show: {opacity: 1, y: 0, transition: {duration: 0.6, ease}},
-};
-
-// A parent that reveals its children one after another once it scrolls into view.
-const stagger: Variants = {
-    hidden: {},
-    show: {transition: {staggerChildren: 0.07}},
+    show: (i: number = 0) => ({
+        opacity: 1,
+        y: 0,
+        transition: {duration: 0.6, ease, delay: i * 0.07},
+    }),
 };
 
 const inView = {
     initial: "hidden",
     whileInView: "show",
-    viewport: {once: true, amount: 0.15},
+    // Fire as soon as any part of the element is on screen, whatever its height,
+    // so nothing that can be seen is ever left hidden.
+    viewport: {once: true, amount: "some"},
 } as const;
 
 function Highlighted({text}: {text: string}) {
@@ -464,13 +464,15 @@ function Contact() {
             >
                 Get in touch.
             </motion.p>
-            <motion.div variants={stagger} {...inView} className="border-t border-white/14">
-                {contactRows.map((row) => {
+            <div className="border-t border-white/14">
+                {contactRows.map((row, i) => {
                     const external = row.href.startsWith("http");
                     return (
                         <motion.a
                             key={row.label}
                             variants={reveal}
+                            {...inView}
+                            custom={i}
                             href={row.href}
                             className="group/row flex items-baseline justify-between gap-4 border-b border-white/14 py-[22px] max-[560px]:flex-col max-[560px]:items-start max-[560px]:gap-1"
                             {...(row.label === "Resume" ? {download: cvFileName} : {})}
@@ -488,7 +490,7 @@ function Contact() {
                         </motion.a>
                     );
                 })}
-            </motion.div>
+            </div>
             <div className="mt-12 flex flex-wrap justify-between gap-3 text-sm text-muted">
                 <span>© 2026 Pearl Osamuede</span>
                 <a href="#top" className="text-muted hover:text-white hover:underline">
@@ -543,11 +545,13 @@ export default function App() {
 
                     <section id="experience">
                         <SectionTitle>Experience</SectionTitle>
-                        <motion.div variants={stagger} {...inView} className="flex flex-col">
-                            {jobs.map((job) => (
+                        <div className="flex flex-col">
+                            {jobs.map((job, i) => (
                                 <motion.article
                                     key={job.company}
                                     variants={reveal}
+                                    {...inView}
+                                    custom={i}
                                     className="grid grid-cols-[200px_minmax(0,1fr)] gap-8 border-t border-white/10 py-10 first:border-t-0 first:pt-2 max-sm:grid-cols-1 max-sm:gap-2"
                                 >
                                     <div className="pt-3 text-[13px] tracking-[0.06em] text-sage uppercase max-sm:pt-0">
@@ -571,7 +575,7 @@ export default function App() {
                                     </div>
                                 </motion.article>
                             ))}
-                        </motion.div>
+                        </div>
                     </section>
 
                     <section id="selected-work">
@@ -585,15 +589,15 @@ export default function App() {
 
                     <section id="projects">
                         <SectionTitle>Projects</SectionTitle>
-                        <motion.div
-                            variants={stagger}
-                            {...inView}
+                        <div
                             className="grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-6 max-[400px]:grid-cols-1"
                         >
-                            {projects.map((p) => (
+                            {projects.map((p, i) => (
                                 <motion.article
                                     key={p.name}
                                     variants={reveal}
+                                    {...inView}
+                                    custom={i}
                                     className="flex flex-col rounded-[20px] bg-panel p-8 transition-colors duration-150 hover:bg-panel-hover max-[400px]:p-6"
                                 >
                                     <h3 className="text-[clamp(28px,3.5vw,34px)] leading-[1.1] font-light tracking-[-0.02em] wrap-anywhere text-fg">
@@ -605,16 +609,18 @@ export default function App() {
                                     <CardFoot stack={p.tech} href={p.href} cta="View code" />
                                 </motion.article>
                             ))}
-                        </motion.div>
+                        </div>
                     </section>
 
                     <section id="skills">
                         <SectionTitle>Skills</SectionTitle>
-                        <motion.div variants={stagger} {...inView} className="flex flex-col gap-3.5">
-                            {skills.map((s) => (
+                        <div className="flex flex-col gap-3.5">
+                            {skills.map((s, i) => (
                                 <motion.div
                                     key={s.group}
                                     variants={reveal}
+                                    {...inView}
+                                    custom={i}
                                     className="grid grid-cols-[140px_1fr] gap-4 max-[560px]:grid-cols-1 max-[560px]:gap-1"
                                 >
                                     <div className="text-muted">{s.group}</div>
@@ -625,7 +631,7 @@ export default function App() {
                                     </div>
                                 </motion.div>
                             ))}
-                        </motion.div>
+                        </div>
                     </section>
 
                     <Contact />
